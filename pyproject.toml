@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drugit-formulation-assistant"
+version = "0.1.0"
+description = "DrugIT Formulation Assistant"
+requires-python = ">=3.12"
+dependencies = [
+    "google-adk>=1.25.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["drugit_formulation_assistant*"]

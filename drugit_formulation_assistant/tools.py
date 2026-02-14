@@ -169,8 +169,12 @@ def _parse_formulation(formulation_data: Any) -> dict[str, Any]:
     raise TypeError("Formulation must be a JSON object or JSON string.")
 
 
-def validate_formulation(formulation_data: Any) -> dict[str, Any]:
-    """Validate formulation payload and normalize fields for downstream agents."""
+def validate_formulation(formulation_data: str) -> dict[str, Any]:
+    """Validate formulation payload and normalize fields for downstream agents.
+
+    Args:
+        formulation_data: JSON string with keys: active_ingredient, concentration_mg, excipients, dosage_form, target_shelf_life, storage_conditions.
+    """
 
     errors: list[str] = []
     normalized: dict[str, Any] = {}
@@ -553,11 +557,19 @@ def _parse_humidity(storage_conditions: str) -> int:
 
 
 def calculate_stability_score(
-    formulation: dict[str, Any], storage_conditions: str | None = None, target_shelf_life: int | None = None
+    formulation: str, storage_conditions: str | None = None, target_shelf_life: int | None = None
 ) -> dict[str, Any]:
-    """Predict stability risk score (0-10) from compatibility and storage heuristics."""
+    """Predict stability risk score (0-10) from compatibility and storage heuristics.
 
-    if not formulation:
+    Args:
+        formulation: JSON string with keys: active_ingredient, concentration_mg, excipients, dosage_form, target_shelf_life, storage_conditions.
+        storage_conditions: Optional storage condition override.
+        target_shelf_life: Optional target shelf life in months override.
+    """
+
+    parsed = _parse_formulation(formulation)
+
+    if not parsed:
         return {
             "status": "error",
             "overall_risk_score": 10,
@@ -573,10 +585,10 @@ def calculate_stability_score(
             "confidence": 0.2,
         }
 
-    active = str(formulation.get("active_ingredient", ""))
-    excipients = formulation.get("excipients", [])
-    storage = storage_conditions or str(formulation.get("storage_conditions", "25C/60% RH"))
-    target_life = int(target_shelf_life or formulation.get("target_shelf_life", 24))
+    active = str(parsed.get("active_ingredient", ""))
+    excipients = parsed.get("excipients", [])
+    storage = storage_conditions or str(parsed.get("storage_conditions", "25C/60% RH"))
+    target_life = int(target_shelf_life or parsed.get("target_shelf_life", 24))
 
     risk = 0
     issues: list[dict[str, Any]] = []
